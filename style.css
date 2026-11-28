@@ -1,0 +1,386 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, Tahoma, sans-serif;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  background-color: #f0f4f8;
+  color: #1e293b;
+  padding: 15px;
+}
+
+.screen {
+  display: none;
+  max-width: 850px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.screen.active {
+  display: block;
+}
+
+/* الشاشة الرئيسية */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: 15px;
+}
+
+.app-logo {
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+}
+
+.shop-title-box {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafc;
+  padding: 8px 12px;
+  border: 2px solid #0d9488;
+  border-radius: 12px;
+}
+
+.shop-title-box label {
+  font-weight: bold;
+  font-size: 1.05rem;
+  color: #0d9488;
+}
+
+.shop-title-box input {
+  border: none;
+  background: transparent;
+  font-size: 1.05rem;
+  font-weight: bold;
+  width: 100%;
+  outline: none;
+  padding: 2px;
+}
+
+.info-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ecfdf5;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-weight: bold;
+  color: #065f46;
+}
+
+.main-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.menu-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.menu-btn:hover {
+  border-color: #0d9488;
+  background: #f0fdfa;
+  transform: translateY(-2px);
+}
+
+.menu-btn img {
+  width: 42px;
+  height: 42px;
+}
+
+/* الشاشات الفرعية */
+.sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.sub-header h2 {
+  font-size: 1.2rem;
+}
+
+.inline-icon { width: 24px; vertical-align: middle; }
+.small-logo { width: 38px; height: 38px; }
+
+.back-btn {
+  background: #e2e8f0;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* النماذج والأزرار */
+.form-card {
+  background: #f8fafc;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  border: 1px solid #cbd5e1;
+}
+
+input, select {
+  padding: 9px 11px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 145px;
+}
+
+.side-actions button {
+  width: 100%;
+}
+
+.btn-save, .btn-edit, .btn-filter, .btn-clear {
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-save { background-color: #0d9488; color: white; }
+.btn-edit { background-color: white; border-color: #0284c7; color: #0284c7; }
+.btn-filter, .btn-clear { background-color: white; border-color: #16a34a; color: #16a34a; }
+
+.month-select {
+  background-color: white;
+  min-width: 160px;
+  cursor: pointer;
+}
+/* الجداول */
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 6px;
+  font-size: 0.92rem;
+}
+
+th {
+  background: #0d9488;
+  color: white;
+}
+
+tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.icon-action {
+  border: none;
+  background: transparent;
+  font-size: 1.05rem;
+  cursor: pointer;
+  margin: 0 3px;
+}
+
+/* ================= الوضع الداكن (Dark Mode) ================= */
+body.dark-mode {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+body.dark-mode .screen,
+body.dark-mode .menu-btn,
+body.dark-mode .form-card,
+body.dark-mode .shop-title-box {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode .month-select {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+body.dark-mode .info-strip {
+  background-color: #134e4a;
+  color: #ccfbf1;
+}
+
+body.dark-mode tr:nth-child(even) {
+  background-color: #0f172a;
+}
+
+body.dark-mode th,
+body.dark-mode td {
+  border-color: #334155;
+}
+
+body.dark-mode .back-btn {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+/* ================= ضبط المقاسات لشاشة الهاتف الصغير ================= */
+@media (max-width: 768px) {
+  html {
+    font-size: 13px !important;
+  }
+
+  body {
+    padding: 8px !important;
+  }
+
+  .screen {
+    padding: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .app-logo {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .main-menu {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .menu-btn {
+    padding: 12px 6px !important;
+    font-size: 0.95rem !important;
+  }
+
+  .menu-btn img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .sub-header h2 {
+    font-size: 1.05rem !important;
+  }
+
+  .small-logo {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .form-card {
+    padding: 10px !important;
+  }
+
+  .side-actions {
+    width: 100% !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+  }
+
+  .side-actions button {
+    flex: 1 !important;
+    min-width: 90px !important;
+    padding: 8px 6px !important;
+    font-size: 0.85rem !important;
+  }
+
+  th, td {
+    padding: 7px 4px !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+/* ================= تنسيق الطباعة النظيفة ================= */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: white !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .screen {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+  }
+  .no-print, footer {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+/* زر واتساب العائم */
+.whatsapp-float {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background-color: #25d366;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+    z-index: 1000;
+    transition: transform 0.3s;
+}
+
+.whatsapp-float:hover {
+    transform: scale(1.05);
+    color: #ffffff;
+    background-color: #1ebe5d;
+}

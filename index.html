@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://unpkg.com;">
+  <title>تسيير الدكان</title>
+  <link rel="icon" type="image/png" href="images/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script src="html5-qrcode.min.js"></script>
+  <script src="exceljs.min.js"></script>
+</head>
+
+<body>
+  <!-- ================= 0. شاشة تسجيل الدخول ================= -->
+  <section id="login-screen" class="screen active">
+    <div style="text-align:center; max-width:380px; margin:20px auto;">
+      <img src="images/icon-192.png" alt="شعار" class="app-logo" style="width:90px; height:90px; margin-bottom:10px;">
+      <h2 id="loginTitle" style="color:#0d9488; margin-bottom:5px;">تسجيل الدخول للدكان</h2>
+      <p id="loginSubtitle" style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">أدخل اسم صاحب المحل وكلمة السر</p>
+
+      <div class="form-card">
+        <input type="text" id="loginUser" placeholder="اسم صاحب المحل" style="width:100%; margin-bottom:12px;">
+                       <div style="position:relative; margin-bottom:15px;">
+          <input type="password" id="loginPass" placeholder="كلمة السر" style="width:100%; padding-left:45px; margin-bottom:0;">
+          <button type="button" 
+                  onclick="const p = document.getElementById('loginPass'); if(p.type==='password'){p.type='text'; this.textContent='🙈';}else{p.type='password'; this.textContent='👁️';}" 
+                  style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:1.3rem; cursor:pointer; z-index:10;">
+            👁️
+          </button>
+        </div>
+
+        </div>
+
+        <button class="btn-save" style="width:100%; padding:12px; font-size:1.1rem;" onclick="handleAuth()">🔓 دخول</button>
+        <p style="margin-top:15px;">
+          <a href="#" onclick="resetPassword()" style="color:#0284c7; font-size:0.9rem; text-decoration:none;">❓ نسيت كلمة السر؟</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 1. الشاشة الرئيسية ================= -->
+  <section id="home-screen" class="screen">
+    <div class="top-bar">
+      <img src="images/icon-192.png" alt="شعار" class="app-logo">
+      <div class="shop-title-box">
+        <label>دكان:</label>
+        <input type="text" id="shopNameInput" placeholder="اكتب اسم دكانك هنا..." onchange="saveShopName()">
+      </div>
+      <button class="back-btn" id="themeToggleBtn" onclick="toggleDarkMode()">🌙 داكن</button>
+      <button class="back-btn" style="background:#fee2e2; color:#dc2626;" onclick="logout()">🔒 قفل</button>
+    </div>
+
+    <div class="info-strip">
+      <div>📅 التاريخ: <span id="todayDate"></span></div>
+      <div>📦 إجمالي السلع: <strong id="totalStockCount">0</strong></div>
+    </div>
+
+    <div class="main-menu">
+      <button class="menu-btn" onclick="showScreen('suppliers-screen')">
+        <img src="images/caisse-enregistreuse.png" alt="">
+        <span>الموردون</span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('customers-screen')">
+        <img src="images/client.png" alt="">
+        <span>الزبائن (الكريدي)</span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('products-screen')">
+        <img src="images/statistiques.png" alt="">
+        <span>معلومات السلعة والصلاحية</span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('expenses-screen')">
+        <img src="images/gagner-de-largent.png" alt="">
+        <span>المصاريف والفواتير</span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('report-screen')">
+        <img src="images/credit.png" alt="">
+        <span>التقرير الشهري والطباعة</span>
+      </button>
+
+      <button class="menu-btn backup-btn" onclick="showScreen('backup-screen')">
+        <img src="images/sauvegarder.png" alt="">
+        <span>الحفظ والاسترجاع (Excel)</span>
+      </button>
+    </div>
+  </section>
+
+    <!-- ================= 2. شاشة الزبائن ================= -->
+  <section id="customers-screen" class="screen">
+    <header class="sub-header">
+      <button class="back-btn" onclick="showScreen('home-screen')">🔙 رجوع</button>
+      <h2><img src="images/credit.png" class="inline-icon"> الزبائن (كراس الديون)</h2>
+      <img src="images/icon-192.png" class="small-logo">
+    </header>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:15px; align-items:center; justify-content:space-between;">
+      <input type="hidden" id="custEditId">
+      <div style="flex:1; min-width:280px; display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <input type="text" id="custName" placeholder="اللقب والاسم">
+        <input type="number" id="custPaid" placeholder="دفع (دج)">
+        <input type="number" id="custRemaining" placeholder="المتبقي / الدين (دج)">
+        <input type="date" id="custDate">
+      </div>
+      <div class="side-actions">
+        <button class="btn-save" onclick="saveCustomer()">💾 حفظ</button>
+        <button class="btn-edit" onclick="saveCustomer()">✏️ تغيير</button>
+        <button class="btn-clear" onclick="document.getElementById('custEditId').value=''; document.getElementById('custName').value=''; document.getElementById('custPaid').value=''; document.getElementById('custRemaining').value=''; setDefaultDates();">🧹 مسح الحقول</button>
+      </div>
+    </div>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <input type="text" id="custSearch" onkeyup="renderCustomers()" placeholder="🔍 بحث بالاسم..." style="flex:1; min-width:160px;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <label>بالشهر:</label>
+        <select id="custMonthFilter" class="month-select" onchange="renderCustomers()">
+          <option value="">📅 كل الأشهر</option>
+          <option value="01">01 - جانفي (يناير)</option>
+          <option value="02">02 - فيفري (فبراير)</option>
+          <option value="03">03 - مارس</option>
+          <option value="04">04 - أفريل (أبريل)</option>
+          <option value="05">05 - ماي (مايو)</option>
+          <option value="06">06 - جوان (يونيو)</option>
+          <option value="07">07 - جويلية (يوليو)</option>
+          <option value="08">08 - أوت (أغسطس)</option>
+          <option value="09">09 - سبتمبر</option>
+          <option value="10">10 - أكتوبر</option>
+          <option value="11">11 - نوفمبر</option>
+          <option value="12">12 - ديسمبر</option>
+        </select>
+        <button class="back-btn" onclick="document.getElementById('custMonthFilter').value=''; renderCustomers();">الكل</button>
+        <button class="back-btn" title="تحديث" onclick="renderCustomers()">🔄</button>
+      </div>
+    </div>
+
+    <div class="info-strip" style="background:#fef2f2; color:#991b1b;">
+      <div>💰 إجمالي المدفوع: <strong id="custTotalPaid">0</strong> دج</div>
+      <div>📌 ديون الزبائن: <strong id="custTotalDebt">0</strong> دج</div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>الرقم</th>
+            <th>اللقب والاسم</th>
+            <th>دفع</th>
+            <th>تاريخ</th>
+            <th>المتبقي</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="customersTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 3. شاشة الموردون ================= -->
+  <section id="suppliers-screen" class="screen">
+    <header class="sub-header">
+      <button class="back-btn" onclick="showScreen('home-screen')">🔙 رجوع</button>
+      <h2><img src="images/gagner-de-largent.png" class="inline-icon"> الموردون</h2>
+      <img src="images/icon-192.png" class="small-logo">
+    </header>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:15px; align-items:center; justify-content:space-between;">
+      <input type="hidden" id="suppEditId">
+      <div style="flex:1; min-width:280px; display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <input type="text" id="suppName" placeholder="اسم المورد / الشركة">
+        <input type="text" id="suppNote" placeholder="ملاحظة (مثلاً: خبز، مشروبات)">
+        <input type="number" id="suppPaid" placeholder="دفع (المبلغ المدفوع)">
+        <input type="number" id="suppRemaining" placeholder="المتبقي (الدين)">
+        <input type="date" id="suppDate">
+      </div>
+          <div class="side-actions">
+        <button class="btn-save" onclick="saveSupplier()">💾 حفظ</button>
+        <button class="btn-edit" onclick="saveSupplier()">✏️ تغيير</button>
+        <button class="btn-clear" onclick="clearSupplierForm()">🧹 مسح الحقول</button>
+      </div>
+
+    </div>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+        <label>تصفية بالشهر:</label>
+     
+    <select id="suppMonthFilter" class="month-select" onchange="renderSuppliers()">
+          <option value="">📅 كل الأشهر</option>
+          <option value="01">01 - جانفي (يناير)</option>
+          <option value="02">02 - فيفري (فبراير)</option>
+          <option value="03">03 - مارس</option>
+          <option value="04">04 - أفريل (أبريل)</option>
+          <option value="05">05 - ماي (مايو)</option>
+          <option value="06">06 - جوان (يونيو)</option>
+          <option value="07">07 - جويلية (يوليو)</option>
+          <option value="08">08 - أوت (أغسطس)</option>
+          <option value="09">09 - سبتمبر</option>
+          <option value="10">10 - أكتوبر</option>
+          <option value="11">11 - نوفمبر</option>
+          <option value="12">12 - ديسمبر</option>
+     </select>
+
+      <button class="back-btn" onclick="document.getElementById('suppMonthFilter').value=''; renderSuppliers();">الكل</button>
+      <button class="back-btn" title="تحديث" onclick="renderSuppliers()">🔄 تحديث</button>
+   </div>
+      <div style="color:#991b1b; font-weight:bold;">
+        📌 ديون الموردين: <span id="suppTotalDebt">0</span> دج
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>المورد</th>
+            <th>ملاحظة / التخصص</th>
+            <th>دفع</th>
+            <th>تاريخ</th>
+            <th>المتبقي (الدين)</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="suppliersTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 4. شاشة السلع والصلاحية ================= -->
+  <section id="products-screen" class="screen">
+    <header class="sub-header">
+      <button class="back-btn" onclick="showScreen('home-screen')">🔙 رجوع</button>
+      <h2><img src="images/qr-code.png" class="inline-icon"> معلومات السلعة</h2>
+      <img src="images/icon-192.png" class="small-logo">
+    </header>
+
+    <div id="scanner-box" style="display:none; margin-bottom:15px;">
+      <div id="reader" style="width:100%; max-width:400px; margin:auto;"></div>
+      <button class="btn-clear" style="width:100%; margin-top:8px;" onclick="stopScanner()">❌ إغلاق الكاميرا</button>
+    </div>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:15px; align-items:center; justify-content:space-between;">
+      <div style="flex:1; min-width:280px; display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <input type="text" id="prodBarcode" placeholder="الباركود (اختياري أو امسح)">
+        <input type="text" id="prodName" placeholder="اسم السلعة">
+        <input type="number" id="prodPrice" placeholder="السعر (دج)">
+        <input type="number" id="prodQty" placeholder="الكمية الحالية">
+        <div>
+          <label style="font-size:0.75rem; color:#475569;">تاريخ انتهاء الصلاحية:</label>
+          <input type="date" id="prodExpiry" style="width:100%;">
+        </div>
+      </div>
+      <div class="side-actions">
+        <button class="btn-save" onclick="addProduct()">💾 حفظ السلعة</button>
+        <button class="btn-edit" onclick="startScanner()">📷 مسح بالكاميرا</button>
+        <button class="btn-clear" style="border-color:#dc2626 !important; color:#dc2626;" onclick="removeExpiredProducts()">🗑️ حذف المنتهية</button>
+        <button class="btn-save" style="background:#0284c7;" onclick="clearProdForm(); renderProducts();">🔄 تحديث القائمة</button>
+      </div>
+    </div>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <input type="text" id="prodSearch" onkeyup="renderProducts()" placeholder="🔍 بحث بالاسم أو الباركود..." style="flex:1; min-width:180px;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <label>شهر الصلاحية:</label>
+        <select id="prodMonthFilter" class="month-select" onchange="renderProducts()">
+          <option value="">📅 كل الأشهر</option>
+          <option value="01">01 - جانفي (يناير)</option>
+          <option value="02">02 - فيفري (فبراير)</option>
+          <option value="03">03 - مارس</option>
+          <option value="04">04 - أفريل (أبريل)</option>
+          <option value="05">05 - ماي (مايو)</option>
+          <option value="06">06 - جوان (يونيو)</option>
+          <option value="07">07 - جويلية (يوليو)</option>
+          <option value="08">08 - أوت (أغسطس)</option>
+          <option value="09">09 - سبتمبر</option>
+          <option value="10">10 - أكتوبر</option>
+          <option value="11">11 - نوفمبر</option>
+          <option value="12">12 - ديسمبر</option>
+        </select>
+        <button class="back-btn" onclick="document.getElementById('prodMonthFilter').value=''; renderProducts();">الكل</button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>الباركود</th>
+            <th>السلعة</th>
+            <th>السعر</th>
+            <th>الكمية</th>
+            <th>انتهاء الصلاحية</th>
+            <th>بيع / حذف</th>
+          </tr>
+        </thead>
+        <tbody id="productsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+ <!-- ================= 5. شاشة المصاريف والفواتير ================= -->
+  <section id="expenses-screen" class="screen">
+    <header class="sub-header">
+      <button class="back-btn" onclick="showScreen('home-screen')">🔙 رجوع</button>
+      <h2>🧾 المصاريف والفواتير</h2>
+      <img src="images/icon-192.png" class="small-logo">
+    </header>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:15px; align-items:center; justify-content:space-between;">
+      <div style="flex:1; min-width:280px; display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <select id="expType" style="padding:10px; border:1px solid #94a3b8; border-radius:8px;">
+          <option value="مصاريف أخرى">📦 مصاريف أخرى (افتراضي)</option>
+          <option value="فاتورة الكهرباء والغاز">⚡ فاتورة الكهرباء والغاز</option>
+          <option value="فاتورة الماء">💧 فاتورة الماء</option>
+          <option value="كراء المحل">🏠 كراء المحل</option>
+          <option value="الإنترنت والهاتف">🌐 الإنترنت والهاتف</option>
+        </select>
+        <input type="number" id="expAmount" placeholder="المبلغ المدفوع (دج)">
+        <input type="text" id="expNote" placeholder="تفاصيل إضافية (اختياري)">
+        <input type="date" id="expDate">
+      </div>
+      <div class="side-actions">
+        <button class="btn-save" onclick="addExpense()">💾 حفظ المصروف</button>
+      </div>
+    </div>
+
+    <div class="form-card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <label>بالشهر:</label>
+        <select id="expMonthFilter" class="month-select" onchange="renderExpenses()">
+          <option value="">📅 كل الأشهر</option>
+          <option value="01">01 - جانفي (يناير)</option>
+          <option value="02">02 - فيفري (فبراير)</option>
+          <option value="03">03 - مارس</option>
+          <option value="04">04 - أفريل (أبريل)</option>
+          <option value="05">05 - ماي (مايو)</option>
+          <option value="06">06 - جوان (يونيو)</option>
+          <option value="07">07 - جويلية (يوليو)</option>
+          <option value="08">08 - أوت (أغسطس)</option>
+          <option value="09">09 - سبتمبر</option>
+          <option value="10">10 - أكتوبر</option>
+          <option value="11">11 - نوفمبر</option>
+          <option value="12">12 - ديسمبر</option>
+        </select>
+        <button class="back-btn" onclick="document.getElementById('expMonthFilter').value=''; renderExpenses();">الكل</button>
+      </div>
+      <div style="color:#991b1b; font-weight:bold;">
+        💸 إجمالي المصاريف: <span id="expTotalAmount">0</span> دج
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>نوع المصروف</th>
+            <th>المبلغ</th>
+            <th>التاريخ</th>
+            <th>ملاحظة</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="expensesTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+    <!-- ================= 6. شاشة التقرير الشهري والطباعة ================= -->
+  <section id="report-screen" class="screen">
+    <header class="sub-header no-print">
+      <button class="back-btn" onclick="showScreen('home-screen')">🔙 رجوع</button>
+      <h2>📊 التقرير الشهري للدكان</h2>
+      <button class="btn-save" onclick="window.print()">🖨️ طباعة الجدول</button>
+    </header>
+
+    <div class="form-card no-print" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <label for="reportMonthPicker"><strong>اختر الشهر للتقرير:</strong></label>
+      <select id="reportMonthPicker" class="month-select" onchange="generateMonthlyReport()">
+        <option value="">📅 كل الأشهر</option>
+        <option value="01">01 - جانفي (يناير)</option>
+        <option value="02">02 - فيفري (فبراير)</option>
+        <option value="03">03 - مارس</option>
+        <option value="04">04 - أفريل (أبريل)</option>
+        <option value="05">05 - ماي (مايو)</option>
+        <option value="06">06 - جوان (يونيو)</option>
+        <option value="07">07 - جويلية (يوليو)</option>
+        <option value="08">08 - أوت (أغسطس)</option>
+        <option value="09">09 - سبتمبر</option>
+        <option value="10">10 - أكتوبر</option>
+        <option value="11">11 - نوفمبر</option>
+        <option value="12">12 - ديسمبر</option>
+      </select>
+
+      <button class="back-btn" onclick="document.getElementById('reportMonthPicker').value=''; generateMonthlyReport();">الكل</button>
+    </div>
+
+    <div id="printableArea">
+      <h2 style="text-align:center; margin-bottom:5px;" id="printShopTitle">تقرير الدكان الشهري</h2>
+      <p style="text-align:center; color:#475569; margin-bottom:15px;">الشهر: <strong id="printMonthLabel">الكل</strong></p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>البيان المالي</th>
+              <th>المبلغ الإجمالي (دج)</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyReportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. شاشة الحفظ والاسترجاع (Excel) ================= -->
+  <section id="backup-screen" class="screen">
+    <header class="sub-header">
+      <button class="back-btn" onclick="showScreen('home-screen')">🔙 رجوع</button>
+      <h2><img src="images/sauvegarder.png" class="inline-icon"> حفظ واسترجاع البيانات (Excel)</h2>
+      <img src="images/icon-192.png" class="small-logo">
+    </header>
+
+    <div class="form-card">
+      <h3 style="margin-bottom:10px; color:#0d9488;">1. حفظ نسخة من حسابات الدكان (Excel):</h3>
+      <p style="font-size:0.9rem; color:#475569; margin-bottom:12px;">اضغط لتحميل جدول منظم يفتح ببرنامج إكسل على الهاتف أو الحاسوب:</p>
+      <div class="action-buttons" style="margin-bottom:25px;">
+        <button class="btn-save" onclick="exportExcelCSV()">📊 تحميل ملف إكسل (حفظ البيانات)</button>
+      </div>
+
+      <h3 style="margin-bottom:10px; color:#0284c7;">2. استرجاع البيانات من ملف إكسل سابق:</h3>
+      <p style="font-size:0.9rem; color:#475569; margin-bottom:10px;">اختر ملف الإكسل المحفوظ سابقاً لاسترجاع كل الزبائن والموردين والسلع:</p>
+      <input type="file" id="importFileInput" accept=".xlsx,.csv" onchange="importData(event)">
+
+    </div>
+  </section>
+   <footer class="no-print" style="text-align:center; margin-top:25px; padding:15px; font-size:0.85rem; color:#64748b;">
+    تطوير وبرمجة: <strong>أسامة</strong> | 
+    <a href="https://wa.me/213668787170" 
+       target="_blank" 
+       rel="noopener noreferrer" 
+       class="btn btn-purple btn-sm ms-2">
+       تواصل معنا
+    </a>
+  </footer>
+
+
+  <script src="assets/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+  
+</body>
+</html>
